@@ -1,8 +1,10 @@
+#!/usr/bin/env python3
+"""Unreferenced theorems/lemmas in grh/. Usage, from grh/: python dead.py .   (writes dead-candidates.json)"""
 import re,glob,collections,json,sys
 root=sys.argv[1]
 files=sorted(glob.glob(root+'/src/**/*.lean',recursive=True))
 extra=[root+'/Challenge.lean']+glob.glob(root+'/scripts/*.lean')
-txt={f:open(f).read() for f in files+extra}
+txt={f:open(f,encoding='utf-8').read() for f in files+extra}
 # strip comments for reference counting
 def strip(t):
     t=re.sub(r'/-.*?-/','',t,flags=re.S)
@@ -31,7 +33,7 @@ for f in files:
             line=t.count('\n',0,m.start())+1
             out.append(dict(file=f[len(root)+1:],line=line,name=name,attrs=attrs.strip(),private='private' in mods))
 safe=[o for o in out if not o['attrs']]
-json.dump(out,open('/home/claude/work/dead.json','w'),indent=1)
+json.dump(out,open('dead-candidates.json','w'),indent=1)
 print(len(out),'unreferenced;',len(safe),'without attributes')
 c=collections.Counter(o['file'] for o in safe)
 print(len(c),'files'); print(c.most_common(10))
